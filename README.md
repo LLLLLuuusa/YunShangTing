@@ -32,7 +32,7 @@ BlueLight支持所有现代浏览器（Chrome，Firefox，Safari），包括IE11
 
 ### 官网
 
-http://www.llllluuusa.top
+~~http://www.llllluuusa.top~~
 
 
 ### 联系
