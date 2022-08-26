@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <!-- 页面meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>出租停车场</title>
+    <meta name="description" content="出租停车场">
+    <meta name="keywords" content="出租停车场">
+    <meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" name="viewport">
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="../plugins/elementui/index.css">
+    <link rel="stylesheet" href="../plugins/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- 引入组件库 -->
+    <script src="../js/vue.js"></script>
+    <script src="../plugins/elementui/index.js"></script>
+    <script type="text/javascript" src="../js/jquery.min.js"></script>
+    <script src="../js/axios-0.18.0.js"></script>
+    <script src="../js/cities.js"></script>
+
+</head>
+<body class="hold-transition">
+    <div id="app">
+        <div class="content-header">
+            <h1>租用车位</h1>
+            <el-breadcrumb separator-class="el-icon-arrow-right" class="breadcrumb">
+                <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+                <el-breadcrumb-item>租用车位</el-breadcrumb-item>
+            </el-breadcrumb>
+        </div>
+        <div class="app-container" >
+            <div class="boxHire">
+                <el-form ref="form" :model="form" :rules="rules" label-width="80px" :size="isPhone">
+                    <el-row>
+                        <!--左表单-->
+                        <el-col :span="13" :xs="{span:24,offset:0}">
+                            <!--省市三级联动-->
+                            <el-row>
+                                <el-col :span="20" :xs="{span:23}">
+                                    <el-form-item label="租用地区" prop="location">
+
+                                        <el-cascader
+                                                style="width: 100%"
+                                                placeholder="请选择"
+                                                v-model="form.location"
+                                                :options="options"
+                                                :props="{value:'label'}">
+                                        </el-cascader>
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+                            <!--小区选中-->
+                            <el-row>
+                                <el-col :span="20" :xs="{span:23}">
+                                    <el-form-item label="小区位置" prop="village">
+                                        <el-autocomplete
+                                                style="width: 100%"
+                                                placeholder="请输入小区"
+                                                v-model="form.village"
+                                                :fetch-suggestions="querySearchAsync"
+                                                :trigger-on-focus="false"
+                                                @focus="showVillage"
+                                        >
+                                        </el-autocomplete>
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+                            <!--停车位置-->
+                            <el-row>
+                                <el-col :span="20" :xs="{span:23}">
+                                    <el-form-item label="停车位置" prop="region">
+
+                                        <el-select
+                                                v-model="form.region"
+                                                placeholder="请选择停车位置"
+                                                style="width: 100%;"
+                                                @focus="showRegion"
+                                                @change="showStatus">
+                                            <el-option
+                                                    v-for="item in regionOptions"
+                                                    :value="item"></el-option>
+                                        </el-select>
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+                            <!--租用时间-->
+                            <el-row>
+                                <el-col :span="20" :xs="{span:23}">
+                                    <el-form-item label="租用时间" prop="time">
+
+                                        <el-date-picker
+                                                style="width: 100%"
+                                                v-model="form.time"
+                                                type="datetimerange"
+                                                range-separator="至"
+                                                start-placeholder="开始日期"
+                                                end-placeholder="结束日期">
+                                            <!--                                            @change="judgeTime">-->
+                                        </el-date-picker>
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+
+                        </el-col>
+                        <!--右图-->
+                        <el-col :span="3" :xs="{span:6,offset:0}" >
+                            <div class="box-right-img">
+                                <img src="../img/car_green_.png">
+                            </div>
+                        </el-col>
+                        <!--右状态-->
+                        <el-col :span="8" :xs="{span:17,offset:1}">
+                            <div class="box-right-status" >
+                                <el-row  class="box-right-status-font">
+                                    状态:
+                                    <div class="box-right-status-statusfont">
+                                        {{status.status}}
+                                    </div>
+                                </el-row >
+                                <el-row  class="box-right-status-font">
+                                    开始时间:
+                                    <div class="box-right-status-timefont">
+                                        {{status.timeStartString}}
+                                    </div>
+                                </el-row>
+                                <el-row  class="box-right-status-font">
+                                    结束时间:
+                                    <div class="box-right-status-timefont">
+                                        {{status.timeEndString}}
+                                    </div>
+                                </el-row>
+                                <el-row class="box-right-status-font">
+                                    价格:
+                                    <div class="box-right-status-pricefont">
+                                        {{status.price}}
+                                    </div>
+                                </el-row>
+                            </div>
+                        </el-col>
+                    </el-row>
+                    <el-row>
+                        <!--选择菜单-->
+                        <el-col :span="2" :offset="10" :xs="{span:6,offset:4}">
+                            <el-form-item>
+                                <el-button
+                                        type="primary"
+                                        @click="onSubmit">
+                                    立即租用
+                                </el-button>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+                </el-form>
+            </div>
+        </div>
+
+    </div>
+</body>
+<script>
+    var vue=new Vue({
+        el: '#app',
+        data() {
+            return {
+                //表单数据,默认空数据''
+                form: {
+                    //项目名称
+                    name: "",
+                    //省三级
+                    location: [],
+                    //小区
+                    village: "",
+                    //车位
+                    region: "",
+                    //时间
+                    time: []
+
+                },
+                //省三级数据
+                options :options,
+                //状态
+                status:{
+                    status:"",
+                    timeStartString:"",
+                    timeEndString:"",
+                    price:"",
+                    colorfont:""
+                },
+                //校验规则
+                rules: {
+                    name: [{ required: true,
+                        message: '请输入设备ID',
+                        trigger: 'blur' }],
+                    location: [{
+                        required: true,
+                        message:'请输入区域',
+                        trigger: 'change' }],
+                    village: [{
+                        required: true,
+                        validator:(rule,value,callback)=> {
+                            if (value.length == 0) {
+                                callback(new Error('请输入小区位置'));
+                            } else if (this.villageOptions.length == 0) {
+                                callback(new Error('该地区暂无小区拥有可用车位'));
+                            } else {
+                                callback()
+                            }
+                        },
+                        trigger: 'blur' }],
+                    region: [{
+                        required: true,
+                        message: '请选择车位',
+                        trigger: 'change' }],
+
+                    time: [{
+                        required: true,
+                        validator:(rule,value,callback)=>{
+                            //向服务器发送信息查看是否正确
+                            var parm= {
+                                "timeInput" : value,
+                                "timeStartStatus" : this.status.timeStartString,
+                                "timeEndStatus" : this.status.timeEndString,
+                            }
+                            axios.post("/hire/judgeTime",parm).then((res)=>{
+                                //判断对应车位
+                                if (value.length==0) {
+                                    callback(new Error('请输入时间'))
+                                } else if(!res.data.flag){
+                                    callback(new Error('输入时间有误'))
+                                }else {
+                                    callback()
+                                }
+                            })
+
+                        },
+                        trigger: 'change' }],
+                },
+                //小区数据
+                villageOptions:[],
+                //车位数据
+                regionOptions:[],
+                //验证是否是手机查看,更换字体
+                isPhone:'',
+                //
+
+            }
+        },
+        created(){
+            this.view();
+        },
+        methods: {
+            //点击提交
+            onSubmit() {
+                //弹出二维码
+                h=this.$createElement;
+                this.$msgbox({
+                    title:"支付:请在十分钟内完成微信支付",
+                    // message:h("<img src='../img/1yuan.png'>")
+                    message:h('img',{style: '', attrs: {src: '/hire/getErweima'}},)
+                })
+                var timeEnd=0
+                this.timer =setInterval(()=>{
+                    axios.get("/hire/ispay").then((res)=>{
+                        if(res.data===1){
+                            this.$message.success("支付成功");
+                            clearInterval(this.timer);
+                            this.$msgbox.close()
+
+                            //将表单提交到服务器
+                            this.$refs['form'].validate((valid)=>{
+                                if(valid){
+                                    axios.post("/hire/ispay").then((res)=>{
+                                        if(res.data==1){//ajax发送成功
+                                            //表单校验通过,发送ajax请求
+                                            axios.post("/hire/add_hire",this.form).then((res)=>{
+                                                if(res.data.flag){//ajax发送成功
+                                                    this.$message.success(res.data.message);
+                                                    this.form={};
+                                                }else{//ajax发送失败
+
+                                                }
+
+                                            })
+                                        }
+                                    })
+                                }else{
+                                    //表单校验失败
+                                    //弹出提示消息
+                                    this.$message.error("数据校验失败,请检查你的输入信息是否正确")
+                                }
+                            })
+                        }
+                    })
+                    timeEnd=timeEnd+1000;
+                    if(timeEnd>=1000*60*10){
+                        this.$message.error("支付超时");
+                        clearInterval(this.timer);
+                        this.$msgbox.close()
+                    }
+                },1000)
+
+                //将表单提交到服务器
+                // this.$refs['form'].validate((valid)=>{
+                //     if(valid){
+                //         axios.post("/hire/ispay").then((res)=>{
+                //             alert(res.data)
+                //             if(res.data==1){//ajax发送成功
+                //                 //表单校验通过,发送ajax请求
+                //                 axios.post("/hire/add_hire",this.form).then((res)=>{
+                //                     if(res.data.flag){//ajax发送成功
+                //                         this.$message.success(res.data.message);
+                //                         this.form={};
+                //                     }else{//ajax发送失败
+                //
+                //                     }
+                //
+                //                 })
+                //             }
+                //         })
+                //     }else{
+                //         //表单校验失败
+                //         //弹出提示消息
+                //         this.$message.error("数据校验失败,请检查你的输入信息是否正确")
+                //     }
+                // })
+            },
+
+            //点击小区准备输入时，向服务器查看有多少小区
+            showVillage(){
+                //将表单提交到服务器
+                axios.post("/hire/showVillage",this.form).then((res)=>{
+                    //判断对应的地区是否有可用小区
+                    if(res.data.flag){
+                        var v=[];
+                        for (let item of res.data.data) {
+                            v.push({value: item})
+                        }
+                        this.villageOptions=v;
+                    }else{
+                        this.villageOptions=[];
+                    }
+                })
+            },
+
+            //搜索小区数据
+            querySearchAsync(queryString, cb) {
+                var restaurants = this.villageOptions;
+
+                var results = queryString ? restaurants.filter(this.createStateFilter(queryString)) : restaurants;
+
+                clearTimeout(this.timeout);
+                // this.timeout = setTimeout(() => {
+                //     cb(results);
+                // }, 3000 * Math.random());
+                cb(results);
+            },
+            createStateFilter(queryString) {
+                return (state) => {
+                    return (state.value.toLowerCase().indexOf(queryString.toLowerCase()) === 0);
+                };
+            },
+
+            //点击车位准备输入时，向服务器查看有多少车位
+            showRegion(){
+                //将表单提交到服务器
+                axios.post("/hire/showRegion",this.form).then((res)=>{
+                    //判断对应车位
+                    if(res.data.flag){
+                        this.regionOptions=res.data.data;
+                    }else{
+                        this.regionOptions=[];
+                    }
+                })
+            },
+
+            //选择好车位后，显示状态
+            showStatus(){
+                axios.post("/hire/showStatus",this.form).then((res)=>{
+                    //判断对应车位
+                    this.status.status=res.data.data.statusString;
+                    this.status.timeStartString=res.data.data.timeStartString;
+                    this.status.timeStart=res.data.data.timeStart;
+                    this.status.timeEndString=res.data.data.timeEndString;
+                    this.status.timeEnd=res.data.data.timeEnd;
+                    this.status.price=res.data.data.price+'元';
+                    if(this.status.status=="待机"){
+                        document.getElementsByClassName("box-right-status-statusfont")[0].style.color="yellow";
+                        document.getElementsByClassName("box-right-status-timefont")[0].style.color="yellow";
+                        document.getElementsByClassName("box-right-status-timefont")[1].style.color="yellow";
+                        document.getElementsByClassName("box-right-status-pricefont")[0].style.color="yellow";
+                        // this.status.colorfont="color: "
+                    }else{
+                        document.getElementsByClassName("box-right-status-statusfont")[0].style.color="limegreen";
+                        document.getElementsByClassName("box-right-status-timefont")[0].style.color="limegreen";
+                        document.getElementsByClassName("box-right-status-timefont")[1].style.color="limegreen";
+                        document.getElementsByClassName("box-right-status-pricefont")[0].style.color="limegreen";
+                        // this.status.colorfont="color: "
+                    }
+                })
+
+            },
+
+            //判断是否手机
+            view(){
+                let winW = window.innerWidth;
+                if(winW <= 360){
+                    this.isPhone = "mini"
+                }else{
+                    this.isPhone = ""
+                }
+            }
+
+        },
+    })
+</script>
+</html>

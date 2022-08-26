@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- 页面meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>欢迎注册</title>
+    <meta name="description" content="注册">
+    <meta name="keywords" content="注册">
+    <meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" name="viewport">
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="../plugins/elementui/index.css">
+    <link rel="stylesheet" href="../plugins/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- 引入组件库 -->
+    <script src="../js/vue.js"></script>
+    <script src="../plugins/elementui/index.js"></script>
+    <script type="text/javascript" src="../js/jquery.min.js"></script>
+    <script src="../js/axios-0.18.0.js"></script>
+</head>
+<body>
+<div id="app">
+    <template>
+        <div>
+            <el-form ref="registerForm" :model="form" :rules="rules" label-width="80px" class="login-box">
+                <h3 class="login-title">欢迎注册</h3>
+                <el-form-item label="车牌号" prop="licenseNumber">
+                    <el-input type="text" placeholder="请输入车牌号" v-model="form.licenseNumber"/>
+                </el-form-item>
+                <el-form-item label="密码" prop="password">
+                    <el-input type="password" placeholder="请输入密码" v-model="form.password"/>
+                </el-form-item>
+                <el-form-item label="确认密码" prop="password_agin">
+                    <el-input type="password" placeholder="确认密码" v-model="form.password_agin"/>
+                </el-form-item>
+
+                <el-form-item label="邮箱" prop="email">
+                    <el-input type="text" placeholder="请输入邮箱" v-model="form.email"/>
+                </el-form-item>
+
+                <el-form-item label="验证码" prop="code">
+                    <el-input type="text" placeholder="请输入验证码" v-model="form.code">
+                        <el-button @click="sendCode" slot="append" :disabled="isDisabled">{{buttonName}}</el-button>
+                    </el-input>
+                </el-form-item>
+
+                <el-form-item>
+                    <el-checkbox v-model="form.checked">注册即代表同意
+                        <a style="color:#7F8BEF " @click="open">>服务条款</a>
+                    </el-checkbox>
+                </el-form-item>
+
+
+                <el-form-item>
+                    <el-col :span="12" :offset="4">
+                        <el-button style="width: 100%" type="primary" @click="register">注册</el-button>
+                    </el-col>
+
+                </el-form-item>
+            </el-form>
+
+
+        </div>
+
+        <div class="register-box">
+            已有账号?<br>
+            <a href="/login">马上登录</a>
+
+        </div>
+
+    </template>
+</div>
+
+<script>
+    var hegiht=document.body.clientHeight
+    new Vue({
+        el: '#app',
+        data(){
+            return{
+                //表单数据,默认空数据''
+                form:{
+                    licenseNumber:'',
+                    password:'',
+                    password_agin:'',
+                    email:'',
+                    code:'',
+                    checked:''
+                },
+                //校验规则
+                rules: {//校验规则
+                    licenseNumber: [{ required: true,
+                        pattern: /^[京津晋冀蒙辽吉黑沪苏浙皖闽赣鲁豫鄂湘粤桂琼渝川贵云藏陕甘青宁新][ABCDEFGHJKLMNPQRSTUVWXY][\dABCDEFGHJKLNMxPQRSTUVWXYZ]{5}$/,
+                        message: '请输入合法的车牌号',
+                        trigger: 'blur' }],
+                    password: [{
+                        required: true,
+                        pattern: /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d$@$!%*#?&]{6,20}$/,
+                        message: '密码6到20位，必须包含数字和字母',
+                        trigger: 'blur' }],
+                    password_agin: [{
+                        required: true,
+                        validator:(rule,value,callback)=>{
+                            if (value == "") {
+                                callback(new Error('密码6到20位，必须包含数字和字母'))
+                            } else if(value !== this.form.password){
+                                callback(new Error('两次输入密码不一致'))
+                            }else {
+                                callback()
+                            }
+                        },
+                        // message: '两次输入密码不一致!',
+                        trigger: 'blur' }],
+                    email: [{
+                        required: true,
+                        pattern: /^([a-zA-Z]|[0-9])(\w|\-)+@[a-zA-Z0-9]+\.([a-zA-Z]{2,4})$/,
+                        message: '请输入合法的邮箱地址',
+                        trigger: 'blur' }],
+                    check: [{
+                        required: true,
+                        pattern: /^([0-9]){6,20}$/,
+                        message: '请输入验证码',
+                        trigger: 'blur' }]
+                },
+                //发送验证码按钮显示
+                buttonName: "邮箱验证",
+                isDisabled:false,
+                time:10
+            }
+        },
+        methods: {
+            //点击提交
+            onSubmit() {
+                //将表单提交到服务器
+                console.log('submit!');
+                window.location="main.html"
+            },
+            //打开服务条款
+            open() {
+                this.$notify({
+                    title: '服务条款',
+                    dangerouslyUseHTMLString: true,
+                    message: '<iframe id=autoIframe src="ServiceContract.html" frameborder="0" height="100%"></iframe>',
+                    duration:0
+                })
+            },
+            //发送验证码
+            sendCode(){
+                //表单校验通过,发送ajax请求
+                if(this.form.email != ''&&this.form.licenseNumber!='' ){
+                    axios.post("/register/sendCodeService",this.form).then((res)=>{
+                        if(res.data.flag){//ajax发送成功
+                            //弹出提示消息
+                            this.$message.success(res.data.message)
+
+                            let me = this;
+                            me.isDisabled = true;
+                            let interval = window.setInterval(function() {
+                                me.buttonName = '（' + me.time + '秒）重新发送';
+                                --me.time;
+                                if(me.time < 0) {
+                                    me.buttonName = "重新发送";
+                                    me.time = 10;
+                                    me.isDisabled = false;
+                                    window.clearInterval(interval);
+                                }
+                            }, 1000);
+
+                        }else{//ajax发送失败
+                            //弹出提示消息
+                            this.$message.error(res.data.message)
+                        }
+                    })
+                }else {
+                    this.$message.error("请先输入车牌号和邮箱邮箱")
+                }
+
+            },
+            //注册
+            register(){
+                this.$refs['registerForm'].validate((valid)=>{
+                    if(valid){
+                        //表单校验通过,发送ajax请求
+                        axios.post("/register/registerService",this.form).then((res)=>{
+                            if(res.data.flag){//ajax发送成功
+                                //弹出提示消息
+                                this.$message.success(res.data.message)
+                                //跳转页面
+                                location.href="/login";
+                            }else{//ajax发送失败
+                                //弹出提示消息
+                                this.$message.error(res.data.message)
+                            }
+                        })
+                    }else{
+                        //表单校验失败
+                        //弹出提示消息
+                        this.$message.error("数据校验失败,请检查你的输入信息是否正确")
+                    }
+                })
+            }
+        },
+    });
+</script>
+
+<style lang="scss" scoped>
+    @media (min-height: 530px) and (max-height: 899px){
+        .login-box {
+            /*background: red;*/
+            border: 1px solid #DCDFE6;
+            width: 350px;
+            margin: 20px auto 20px;
+            padding: 25px 35px 2px 35px;
+            border-radius: 5px;
+            -webkit-border-radius: 5px;
+            -moz-border-radius: 5px;
+            box-shadow: 0 0 25px #909399;
+        }
+        .login-title {
+            text-align: center;
+            margin: 0 auto 30px 20px;
+            color: #303133;
+        }
+        .register-box{
+            font-size: 15px;
+            text-align:center;
+            width: 350px;
+            margin: auto;
+            /*padding: 35px 35px 15px 35px;*/
+        }
+    }
+
+    @media (min-height: 900px){
+        .login-box {
+            /*background: red;*/
+            border: 1px solid #DCDFE6;
+            width: 550px;
+            margin: 200px auto 20px;
+            padding: 25px 35px 2px 35px;
+            border-radius: 5px;
+            -webkit-border-radius: 5px;
+            -moz-border-radius: 5px;
+            box-shadow: 0 0 25px #909399;
+        }
+        .login-title {
+            text-align: center;
+            margin: 0 auto 30px 20px;
+            color: #303133;
+        }
+        .register-box{
+            font-size: 15px;
+            text-align:center;
+            width: 350px;
+            margin: auto;
+            /*padding: 35px 35px 15px 35px;*/
+        }
+    }
+
+</style>
+</body>
+</html>

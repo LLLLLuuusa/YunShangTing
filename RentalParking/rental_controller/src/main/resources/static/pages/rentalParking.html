@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <!-- 页面meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>出租停车场</title>
+    <meta name="description" content="出租停车场">
+    <meta name="keywords" content="出租停车场">
+    <meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" name="viewport">
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="../plugins/elementui/index.css">
+    <link rel="stylesheet" href="../plugins/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- 引入组件库 -->
+    <script src="../js/vue.js"></script>
+    <script src="../plugins/elementui/index.js"></script>
+    <script type="text/javascript" src="../js/jquery.min.js"></script>
+    <script src="../js/axios-0.18.0.js"></script>
+    <script src="../js/cities.js"></script>
+
+</head>
+<body class="hold-transition">
+<div id="app">
+    <div class="content-header">
+        <h1>出租车位</h1>
+        <el-breadcrumb separator-class="el-icon-arrow-right" class="breadcrumb">
+            <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+            <el-breadcrumb-item>出租车位</el-breadcrumb-item>
+        </el-breadcrumb>
+    </div>
+    <div class="app-container">
+        <div class="boxRental">
+            <el-row class="demo">
+                <!--表单-->
+                <el-col :span="12" :offset="6" :xs="{span:24,offset:0}">
+                    <el-form ref="form" :model="form" :rules="rules" label-width="80px" :size="isPhone" style="font-size: 1px">
+                        <!--设备id-->
+                        <el-form-item label="设备ID" prop="idName" >
+                            <el-col :span="20" :xs="{span:23}">
+                                <el-input
+                                    v-model="form.idName"
+                                    placeholder="请输入设备ID">
+                                </el-input>
+                            </el-col>
+                        </el-form-item>
+
+                        <!--省市三级联动-->
+                        <el-form-item label="租用地区" prop="location">
+                            <el-col :span="20" :xs="{span:23}">
+                                <el-cascader
+                                        style="width: 100%"
+                                        placeholder="请选择当前省份"
+                                        v-model="form.location"
+                                        :options="options"
+                                        :props="{value:'label'}">
+                                </el-cascader>
+                            </el-col>
+                        </el-form-item>
+
+                        <!--小区选中-->
+                        <el-form-item label="小区位置" prop="village">
+                            <el-col :span="20" :xs="{span:23}">
+                                <el-input
+                                        placeholder="请输入小区详细地址"
+                                        v-model="form.village">
+                                </el-input>
+                            </el-col>
+                        </el-form-item>
+
+                        <!--车位地址-->
+                        <el-form-item label="车位地址" prop="region">
+                            <el-col :span="20" :xs="{span:23}">
+                                <el-input v-model="form.region"
+                                          placeholder="请输入车位详细地址"></el-input>
+                            </el-col>
+                        </el-form-item>
+
+                        <!--租用时间-->
+                        <el-form-item label="租用时间" prop="time">
+                            <el-col :span="20" :xs="{span:23}">
+                                <el-date-picker
+                                        style="width: 100%"
+                                        v-model="form.time"
+                                        type="datetimerange"
+                                        range-separator="至"
+                                        start-placeholder="开始日期"
+                                        end-placeholder="结束日期">
+                                </el-date-picker>
+                            </el-col>
+
+                        </el-form-item>
+
+                        <!--租用时间-->
+                        <el-form-item label="租用价格" prop="price">
+                            <el-col :span="20" :xs="{span:23}">
+                                <el-input v-model="form.price" style="width: 100%">
+                                    <template slot="prepend" style="padding: 0">每小时</template>
+                                    <template slot="append">元</template>
+                                </el-input>
+                            </el-col>
+
+                        </el-form-item>
+
+                        <!--选择菜单-->
+                        <el-form-item>
+                            <el-col :span="2" :offset="7" :xs="{span:6,offset:4}">
+                                <el-button
+                                        type="primary"
+                                        @click="onSubmit">
+                                    立即出租
+                                </el-button>
+                            </el-col>
+                        </el-form-item>
+
+                    </el-form>
+                </el-col>
+            </el-row>`
+        </div>
+    </div>
+</div>
+
+</body>
+<script>
+    var vue=new Vue({
+        el: '#app',
+        data() {
+            return {
+                //表单数据,默认空数据''
+                form: {
+                    //设备名称
+                    idName: '',
+                    //车位地址
+                    region: '',
+                    //省三级
+                    location: [],
+                    //小区
+                    village: '',
+                    //时间
+                    time: [],
+                    //价格
+                    price:''
+                },
+                //校验规则
+                rules: {//校验规则
+                    idName: [{ required: true,
+                        message: '请输入设备ID',
+                        trigger: 'blur' }],
+                    location: [{
+                        required: true,
+                        message: '请输入省三级位置',
+                        trigger: 'blur' }],
+                    village: [{
+                        required: true,
+                        message: '请输入小区位置',
+                        trigger: 'blur' }],
+                    region: [{
+                        required: true,
+                        validator:(rule,value,callback)=> {
+                            //向服务器发送信息查看是否正确
+                            axios.post("/rental/judgeRegion",this.form).then((res)=>{
+                                if (value.length == 0) {
+                                    callback(new Error('请输入车位详细位置'));
+                                } else if (!res.data.flag) {
+                                    callback(new Error(res.data.message));
+                                } else {
+                                    callback()
+                                }
+                            })
+
+                        },
+                        trigger: 'blur' }],
+                    time: [{
+                        required: true,
+                        message: '请输入时间',
+                        trigger: 'blur' }],
+                    price: [{
+                        required: true,
+                        pattern: /(^[1-9]\d*(\.\d{1,2})?$)|(^0(\.\d{1,2})?$)/,
+                        message: '请输入正确的价格',
+                        trigger: 'blur' }]
+
+                },
+                //省三级数据
+                options :options,
+                //验证是否是手机查看,更换字体
+                isPhone:''
+
+            }
+        },
+        created(){
+            this.view();
+        },
+        methods: {
+            //点击提交
+            onSubmit() {
+                //将表单提交到服务器
+                this.$refs['form'].validate((valid)=>{
+                    if(valid){
+                        //表单校验通过,发送ajax请求
+                        axios.post("/rental/add_rental",this.form).then((res)=>{
+                            if(res.data.flag){//ajax发送成功
+                                this.$message.success(res.data.message);
+                                this.form={};
+                            }else{//ajax发送失败
+
+                            }
+                        })
+                    }else{
+                        //表单校验失败
+                        //弹出提示消息
+                        this.$message.error("数据校验失败,请检查你的输入信息是否正确")
+                    }
+                })
+
+            },
+            //构造函数
+
+            //判断是否手机
+            view(){
+                let winW = window.innerWidth;
+                if(winW <= 360){
+                    this.isPhone = "mini"
+                }else{
+                    this.isPhone = ""
+                }
+            }
+        },
+    })
+</script>
+</html>

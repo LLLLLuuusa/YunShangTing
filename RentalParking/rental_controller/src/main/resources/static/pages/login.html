@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- 页面meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>欢迎登录</title>
+    <meta name="description" content="登录">
+    <meta name="keywords" content="登录">
+    <meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" name="viewport">
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="../plugins/elementui/index.css">
+    <link rel="stylesheet" href="../plugins/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- 引入组件库 -->
+    <script src="../js/vue.js"></script>
+    <script src="../plugins/elementui/index.js"></script>
+    <script type="text/javascript" src="../js/jquery.min.js"></script>
+    <script src="../js/axios-0.18.0.js"></script>
+    <!--屏蔽不必要错误-->
+    <link rel="icon" href="data:;base64,=">
+    <style>
+        /*.login-wrap {*/
+        /*    background-image: url("../img/bg4.jpg");*/
+        /*    background-size:100% 100%;*/
+        /*    background-repeat: no-repeat;*/
+        /*    background-attachment: fixed;*/
+        /*}*/
+    </style>
+</head>
+<body class="login-wrap">
+    <div id="app" >
+        <template>
+            <div>
+                <el-form ref="loginForm" :model="form" :rules="rules" label-width="80px" class="login-box">
+                    <h3 class="login-title">欢迎登录</h3>
+                    <el-form-item label="车牌号" prop="licenseNumber">
+                        <el-input type="text" placeholder="请输入车牌号" v-model="form.licenseNumber"/>
+                    </el-form-item>
+                    <el-form-item label="密码" prop="password">
+                        <el-input type="password" placeholder="请输入密码" v-model="form.password"/>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-col :span="12" :offset="4">
+                            <el-button style="width: 100%" type="primary" @click="login">登录</el-button>
+                        </el-col>
+
+                    </el-form-item>
+                </el-form>
+
+
+            </div>
+
+            <div class="register-box">
+                还没有账号?<br>
+                <a href="/register">马上注册</a>
+
+            </div>
+
+        </template>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data(){
+                return{
+                    //表单数据,默认空数据''
+                    form:{
+                        licenseNumber:'',
+                        password:''
+                    },
+                    //校验规则
+                    rules: {//校验规则
+                        licenseNumber: [{ required: true,
+                            pattern: /^[京津晋冀蒙辽吉黑沪苏浙皖闽赣鲁豫鄂湘粤桂琼渝川贵云藏陕甘青宁新][ABCDEFGHJKLMNPQRSTUVWXY][\dABCDEFGHJKLNMxPQRSTUVWXYZ]{5}$/,
+                            message: '请输入合法的车牌号',
+                            trigger: 'blur' }]
+                    }
+                }
+            },
+            methods: {
+                //登录
+                login(){
+                    this.$refs['loginForm'].validate((valid)=>{
+                        if(valid){
+                            //表单校验通过,发送ajax请求
+                            axios.post("/login/loginService",this.form).then((res)=>{
+                                if(res.data.flag){//ajax发送成功
+                                    //弹出提示消息
+                                    this.$message.success(res.data.message)
+                                    //跳转页面
+                                    location.href="/main";
+                                }else{//ajax发送失败
+                                    //弹出提示消息
+                                    this.$message.error(res.data.message)
+                                }
+                            })
+                        }else{
+                            //表单校验失败
+                            //弹出提示消息
+                            this.$message.error("数据校验失败,请检查你的输入信息是否正确")
+                        }
+                    })
+                }
+            }
+        });
+    </script>
+
+    <style lang="scss" scoped>
+        @media (min-height: 530px) and (max-height: 899px){
+            .login-box {
+                border: 1px solid #DCDFE6;
+                width: 350px;
+                margin: 100px auto 30px;
+                padding: 35px 35px 15px 35px;
+                border-radius: 5px;
+                -webkit-border-radius: 5px;
+                -moz-border-radius: 5px;
+                box-shadow: 0 0 25px #909399;
+            }
+
+            .login-title {
+                text-align: center;
+                margin: 0 auto 40px 20px;
+                color: #303133;
+            }
+            .register-box{
+                font-size: 15px;
+                text-align:center;
+                width: 350px;
+                margin: auto;
+                /*padding: 35px 35px 15px 35px;*/
+            }
+        }
+
+        @media (min-height: 900px){
+            .login-box {
+                border: 1px solid #DCDFE6;
+                width: 550px;
+                height: 500px;
+                margin: 200px auto 30px;
+                padding: 35px 35px 15px 35px;
+                border-radius: 5px;
+                -webkit-border-radius: 5px;
+                -moz-border-radius: 5px;
+                box-shadow: 0 0 25px #909399;
+            }
+
+            .login-title {
+                text-align: center;
+                margin: 100px auto 40px 20px;
+                color: #303133;
+            }
+            .register-box{
+                font-size: 15px;
+                text-align:center;
+                width: 350px;
+                margin: auto;
+                /*padding: 35px 35px 15px 35px;*/
+            }
+        }
+
+    </style>
+</body>
+</html>

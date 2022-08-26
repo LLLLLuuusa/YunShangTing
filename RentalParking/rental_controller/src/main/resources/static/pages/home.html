@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- 页面meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>出租停车场</title>
+    <meta name="description" content="出租停车场">
+    <meta name="keywords" content="出租停车场">
+    <meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" name="viewport">
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="../plugins/elementui/index.css">
+    <link rel="stylesheet" href="../plugins/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- 引入组件库 -->
+    <script src="../js/vue.js"></script>
+    <script src="../plugins/elementui/index.js"></script>
+    <script type="text/javascript" src="../js/jquery.min.js"></script>
+    <script src="../js/axios-0.18.0.js"></script>
+    <script src="../js/cities.js"></script>
+</head>
+<style>
+    .el-carousel__item h3 {
+        color: #475669;
+        font-size: 14px;
+        opacity: 0.75;
+        line-height: 150px;
+        margin: 0;
+    }
+
+    .el-carousel__item:nth-child(2n) {
+        background-color: #99a9bf;
+    }
+
+    .el-carousel__item:nth-child(2n+1) {
+        background-color: #d3dce6;
+    }
+
+    .bannerImg{
+        width: 100%;
+        height: inherit;
+        min-height: 600px;
+        min-width: 1400px;
+    }
+    .header {
+        position: relative;
+        box-sizing: border-box;
+        width: 100%;
+        height: 70px;
+        font-size: 22px;
+        color: #fff;
+    }
+
+</style>
+<style>
+    * {
+        -moz-box-sizing: border-box;
+        -webkit-box-sizing: border-box;
+        box-sizing: border-box;
+    }
+    body {
+        margin: 0;
+    }
+    section {
+        background: #eee;
+        /*padding: 40vh 10%;*/
+        /*padding: 40vh 10%;*/
+        height: 100vh;
+        overflow: hidden;
+    }
+    section p {
+        /*color: rgba(0, 0, 0, 0.5) !important;*/
+        color: rgba(255, 255, 255, 1) !important;
+        font-weight: 100;
+        /*font-size: 36pt;*/
+        font-size: 4vw;
+    }
+    section.one {
+        background-image: url("../img/bg5.jpg");
+        background-size:100% 100%;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+    section.two {
+        background-image: url("../img/bg8.jpg");
+        background-size:100% 100%;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+    section.three {
+        background-image: url("../img/bg6.jpg");
+        background-size:100% 100%;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+    section.four {
+        background-image: url("../img/bg7.jpg");
+        background-size:100% 100%;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+    .module {
+        position: relative;
+        /*float: left;*/
+        margin:  5%;
+        opacity: 0;
+    }
+    .module:nth-child(even) {
+        margin-right: 0;
+    }
+    .come-in {
+        transform: translateX(-150px);
+
+        animation: come-in 0.5s cubic-bezier(0, -0.01, 0, 0.99) forwards;
+    }
+    .come-in:nth-child(odd){
+        animation-delay: 0.1s;
+        animation-duration: 0.75s;
+    }
+    .comebutton{
+        font-size: 1vw;
+        opacity: 0;
+        margin-left: 5%;
+        height: 7vh;
+        width:12vw;
+        transform: translateX(-150px);
+        animation: buttoncome-in 3.5s cubic-bezier(0, -0.01, 0, 0.99) forwards;
+        animation-delay: 1s;
+    }
+    .leave {
+        transform: translateX(150px);
+        animation: leave 0.5s cubic-bezier(0, -0.01, 0, 0.99) forwards;
+    }
+    .leave:nth-child(odd) {
+        animation-delay: 0.1s;
+        animation-duration: 0.75s;
+    }
+    .already-visible {
+        transform: translateY(0);
+        animation: none;
+        opacity: 1;
+    }
+    .already-button {
+        transform: translateY(0);
+        animation: none;
+        opacity: 0;
+    }
+    @keyframes come-in {
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    @keyframes buttoncome-in {
+        to {
+            transform: translateX(0);
+            -webkit-transition: all 1.5s;
+            -moz-transition: all 1.5s;
+            -ms-transition: all 1.5s;
+            -o-transition: all 1.5s;
+            transition: all 1.5s;
+            opacity: 1;
+        }
+    }
+    @keyframes leave {
+        to {
+            transform: translateX(-150);
+            opacity: 0;
+        }
+    }
+    .mgb20 {
+        margin-bottom: 20px;
+    }
+    .grid-content {
+        /*display: flex;*/
+        align-items: center;
+        text-align:center;
+        /*height: 100px;*/
+    }
+
+    .grid-cont-right {
+        flex: 1;
+        text-align: center;
+        font-size: 14px;
+        color: #999;
+        height: 100px;
+    }
+
+    .grid-num {
+        font-size: 15px;
+        font-weight: bold;
+    }
+
+    .grid-con-icon {
+        font-size: 25px;
+        width: 50px;
+        height: 50px;
+        text-align: center;
+        line-height: 50px;
+        color: #999;
+    }
+    .foot{
+        /*margin-top: 200px;*/
+        /*padding-top: 200px;*/
+        color: rgba(255, 255, 255, 1) !important;
+        text-align:center
+    }
+
+</style>
+<body class="hold-transition skin-purple sidebar-mini">
+<div id="app">
+    <section class="one">
+
+        <div class="module" style="margin-top: 40vh">
+            <p>欢迎来到我的网站</p>
+
+        </div>
+        <div>
+            <el-button class="module2" round @click="into_user">
+                进入
+            </el-button>
+        </div>
+
+
+    </section>
+    <section class="two">
+
+        <div class="module" style="margin-top: 20vh">
+            <!--订单,消息,余额-->
+            <el-row  class="mgb20" :gutter="20">
+                <el-col :span="4" :offset="16"  :xs="24">
+                    <el-card shadow="hover" :body-style="{ padding: '0px' }">
+                        <div class="grid-content mgb20">
+                            <i class="el-icon-shopping-cart-full grid-con-icon"></i>
+                            <div class="grid-cont-right">
+                                <div class="grid-num mgb20">共享车位</div>
+                                <div><span>编不出来了...</span></div>
+                            </div>
+                        </div>
+                    </el-card>
+                </el-col>
+                <el-col :span="4" :xs="24">
+                    <el-card shadow="hover" :body-style="{ padding: '0px' }">
+                        <div class="grid-content mgb20">
+                            <i class="el-icon-message-solid grid-con-icon"></i>
+                            <div class="grid-cont-right">
+                                <div class="grid-num mgb20">智能识别</div>
+                                <div>智能地锁可自动识别车牌<br>无需等待 方便快捷</div>
+                            </div>
+                        </div>
+                    </el-card>
+                </el-col>
+            </el-row>
+            <el-row  class="mgb20" :gutter="20">
+                <el-col :span="4" :offset="16"  :xs="24">
+                    <el-card shadow="hover" :body-style="{ padding: '0px' }">
+                        <div class="grid-content mgb20">
+                            <i class="el-icon-message-solid grid-con-icon"></i>
+                            <div class="grid-cont-right">
+                                <div class="grid-num mgb20" >按时间计费</div>
+                                <div class="mgb20">
+                                    <span>仅使用时按分钟计费<br>可自定义时间</span>
+                                </div>
+                            </div>
+                        </div>
+                    </el-card>
+                </el-col>
+                <el-col :span="4" :xs="24">
+                    <el-card shadow="hover" :body-style="{ padding: '0px' }">
+                        <div class="grid-content mgb20">
+                            <i class="el-icon-shopping-cart-full grid-con-icon"></i>
+                            <div class="grid-cont-right ">
+                                <div class="grid-num mgb20">高效整合</div>
+                                <div>平台高效整合数据<br>快捷查看车位信息<br>为您提供安全和保障</div>
+                            </div>
+                        </div>
+                    </el-card>
+                </el-col>
+            </el-row>
+
+        </div>
+
+
+    </section>
+    <section class="three">
+
+        <div class="module">
+            <p>关注微信公众号</p>
+            <img height="100vh" width="100vw" src="../img/erweimaademo.png" style="margin-left: 7vw">
+        </div>
+
+    </section>
+    <section class="four">
+
+        <div class="module" style="margin-top: 20vh">
+            <p>One more.</p>
+        </div>
+        <div class="foot" style="margin-top: 60vh">
+            Copyright © 2021 LLLLLuuusa<br>
+
+            黔ICP 2021007610
+        </div>
+
+    </section>
+
+</div>
+
+
+</body>
+<script>
+    var vue=new Vue({
+        el: '#app',
+        data() {
+            return {
+
+            }
+        },
+        created() {
+
+        },
+        methods: {
+            into_user(){
+                location.href="main-demo.html";
+            }
+        }
+    })
+</script>
+<script>
+    (function($) {
+
+        $.fn.visible = function(partial) {
+
+            var $t = $(this),
+                $w = $(window),
+                viewTop = $w.scrollTop(),
+                viewBottom = viewTop + $w.height(),
+                _top = $t.offset().top,
+                _bottom = _top + $t.height(),
+                compareTop = partial === true ? _bottom : _top,
+                compareBottom = partial === true ? _top : _bottom;
+
+            return ((compareBottom <= viewBottom) && (compareTop >= viewTop));
+
+        };
+
+    })(jQuery);
+
+    var win = $(window);
+
+    var allMods = $(".module");
+    var button = $(".module2");
+
+    allMods.each(function(i, el) {
+        var el = $(el);
+        if (el.visible(true)) {
+            el.addClass("already-visible");
+        }
+
+        button.each(function(i, el) {
+            var el = $(el);
+            if (el.visible(true)) {
+                el.addClass("comebutton");
+            }
+        });
+    });
+
+    win.scroll(function(event) {
+
+        allMods.each(function(i, el) {
+            var el = $(el);
+            if (el.visible(true)) {
+                el.addClass("come-in");
+            }
+        });
+
+        button.each(function(i, el) {
+            var el = $(el);
+            if (el.visible(true)) {
+                el.addClass("comebutton");
+            }
+        });
+    });
+
+    // win.mouseover(function(event){
+    //     button.each(function(i, el) {
+    //         var el = $(el);
+    //         if (el.visible(true)) {
+    //             alert("???")
+    //             el.addClass("comebutton");
+    //         }
+    //     });
+    // });
+
+    ;
+</script>
+</html>

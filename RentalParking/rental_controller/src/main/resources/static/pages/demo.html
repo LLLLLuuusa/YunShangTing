@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="../js/vue.js"></script>
+    <script src="../js/vue-router.js"></script>
+
+</head>
+<body>
+<div id = "app">
+    <h1>Hello App!</h1>
+    <p>
+        <router-link to='/foo'>Go to Foo</router-link>
+        <router-link to='/bar'>Go to Bar</router-link>
+        <router-view></router-view>
+    </p>
+    <router-view></router-view>
+</div>
+<script>
+    // 组件，可以是任何形式创建的组件
+    const foo= {template:`<div>fo</div>`}
+
+    //1、定义路由
+    // path:映射地址
+    // component:映射的组件
+    const routes=[
+        // {path:'/foo',component :foo}
+        {path:'/foo',component : import()}
+    ]
+    // 2、创建路由实例，传入配置参数
+    const router =new VueRouter({
+        routes
+    })
+
+    // 3、创建和挂在跟实例
+    // 通过router配置参数注入路由
+    const app =new Vue({
+        router
+    }).$mount("#app")// 挂在到id="app"上
+
+
+</script>
+</body>
+</html>
+

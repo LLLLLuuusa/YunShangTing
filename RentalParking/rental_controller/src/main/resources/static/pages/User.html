@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <!-- 页面meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>停车场租赁平台</title>
+    <meta name="description" content="停车场租赁平台">
+    <meta name="keywords" content="停车场租赁平台">
+    <meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" name="viewport">
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="../plugins/elementui/index.css">
+    <link rel="stylesheet" href="../plugins/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- 引入组件库 -->
+    <script src="../js/vue.js"></script>
+    <script src="../plugins/elementui/index.js"></script>
+    <script type="text/javascript" src="../js/jquery.min.js"></script>
+    <script src="../js/axios-0.18.0.js"></script>
+    <style type="text/css">
+        .clearfix{
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ccc;
+        }
+        .grid-content {
+            display: flex;
+            align-items: center;
+            height: 100px;
+        }
+
+        .grid-cont-right {
+            flex: 1;
+            text-align: center;
+            font-size: 14px;
+            color: #999;
+        }
+
+        .grid-num {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .grid-con-icon {
+            font-size: 50px;
+            width: 100px;
+            height: 100px;
+            text-align: center;
+            line-height: 100px;
+            color: #fff;
+        }
+
+        .grid-con-1 .grid-con-icon {
+            background: rgb(45, 140, 240);
+        }
+
+        .grid-con-1 .grid-num {
+            color: rgb(45, 140, 240);
+        }
+
+        .grid-con-2 .grid-con-icon {
+            background: rgb(100, 213, 114);
+        }
+
+        .grid-con-2 .grid-num {
+            color: rgb(45, 140, 240);
+        }
+
+        .grid-con-3 .grid-con-icon {
+            background: rgb(242, 94, 67);
+        }
+
+        .grid-con-3 .grid-num {
+            color: rgb(242, 94, 67);
+        }
+        .user-status{
+            margin: 20px 20px;
+            padding: 0 10px
+        }
+        .user-info-name{
+            font-size: 30px;
+            color: #000000;
+        }
+        .user-avator {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+        }
+        .user-info-cont {
+            padding-left: 50px;
+            flex: 1;
+            font-size: 14px;
+            color: #999;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ccc;
+            margin-bottom: 20px;
+        }
+        .mgb20 {
+            margin-bottom: 20px;
+        }
+        .user-info-list {
+            font-size: 14px;
+            color: #999;
+            line-height: 25px;
+        }
+        .user-info-list span {
+            margin-left: 70px;
+        }
+        .header-span{
+            font-size: 20px;
+            color: #999;
+        }
+        .time-span-warn{
+            color: red;
+        }
+        .foot{
+            text-align:center
+        }
+        @media(max-width:768px) {
+            .user-avator {
+                width: 90px;
+                height: 90px;
+                border-radius: 50%;
+            }
+            .user-info-cont {
+                padding-left: 20px;
+                flex: 1;
+                font-size: 10px;
+                color: #999;
+            }
+            .user-info-list {
+                font-size: 10px;
+                color: #999;
+                line-height: 25px;
+            }
+            .user-info-list span {
+                margin-left: 20px;
+            }
+        }
+    </style>
+
+</head>
+<body class="hold-transition skin-purple sidebar-mini">
+<div id="app">
+    <div class="user-status">
+        <el-row :gutter="20">
+
+            <el-col  :span="8" :xs="24">
+                <!--用户信息,登录时间-->
+                <el-card shadow="hover" class="mgb20" style="height:252px;">
+                    <div class="user-info">
+                        <img src="../img/DefaultAvatar2.png" class="user-avator" alt />
+                        <div class="user-info-cont">
+                            <div class="user-info-name">admin</div>
+                            <div>admin</div>
+                        </div>
+                    </div>
+                    <div class="user-info-list">
+                        上次登录时间：
+                        <span>2021-10-01</span>
+                    </div>
+                    <div class="user-info-list">
+                        上次登录地点：
+                        <span>福州</span>
+                    </div>
+                </el-card>
+                <!--设备时间-->
+                <el-card shadow="hover" style="height:252px;">
+                    <template #header>
+                        <div class="clearfix">
+                            <span class="header-span"> <i class="el-icon-time"></i>设备时间</span>
+                        </div>
+                    </template>
+                    <div>当前暂无设备</div>
+                    <div class="time-span-warn">请注意在时间结束前将当前车辆转移</div>
+
+                </el-card>
+            </el-col>
+
+            <el-col :span="16" :xs="24">
+                <!--订单,消息,余额-->
+                <el-row  class="mgb20" :gutter="20">
+                    <el-col :span="8" :xs="24">
+                        <el-card shadow="hover" :body-style="{ padding: '0px' }">
+                            <div class="grid-content grid-con-1">
+                                <i class="el-icon-shopping-cart-full grid-con-icon"></i>
+                                <div class="grid-cont-right">
+                                    <div class="grid-num">1234</div>
+                                    <div>我的订单</div>
+                                </div>
+                            </div>
+                        </el-card>
+                    </el-col>
+                    <el-col :span="8" :xs="24">
+                        <el-card shadow="hover" :body-style="{ padding: '0px' }">
+                            <div class="grid-content grid-con-2">
+                                <i class="el-icon-message-solid grid-con-icon"></i>
+                                <div class="grid-cont-right">
+                                    <div class="grid-num">321</div>
+                                    <div>我的消息</div>
+                                </div>
+                            </div>
+                        </el-card>
+                    </el-col>
+                    <el-col :span="8" :xs="24">
+                        <el-card shadow="hover" :body-style="{ padding: '0px' }">
+                            <div class="grid-content grid-con-3">
+                                <i class="el-icon-bank-card grid-con-icon"></i>
+                                <div class="grid-cont-right">
+                                    <div class="grid-num">5000￥</div>
+                                    <div>钱包余额</div>
+                                </div>
+                            </div>
+                        </el-card>
+                    </el-col>
+
+
+                </el-row>
+                <!--最近订单-->
+                <el-card class="mgb20" shadow="hover" style="height:403px;">
+                    <template #header>
+                        <div class="clearfix">
+                            <span class="header-span">最近订单</span>
+                        </div>
+
+                        <el-table
+                                :data="todoList"
+                                >
+                            <el-table-column
+                                    prop="type"
+                                    label="类型"
+                                    width="140">
+                            </el-table-column>
+                            <el-table-column
+                                    prop="id"
+                                    label="编号"
+                                    width="300">
+                            </el-table-column>
+                            <el-table-column
+                                    prop="time"
+                                    label="时间">
+
+                            </el-table-column>
+                        </el-table>
+                    </template>
+
+
+                </el-card>
+            </el-col>
+
+            <el-col :xs="24">
+                <!--公告-->
+                <el-card shadow="hover" class="mgb20" style="height:500px;">
+                    <template #header>
+                        <div class="clearfix">
+                            <span class="header-span"> <i class="el-icon-chat-line-round"></i>公告</span>
+                        </div>
+                        <div>
+                            <h1>欢迎使用车位出租平台(暂定)</h1>
+                            <h2>本项目当前处于开发阶段,不对外进行公开,仅用于个人学习,不涉及任何商业用途</h2><br>
+
+
+                        </div>
+                    </template>
+                </el-card>
+            </el-col>
+        </el-row>
+
+
+    </div>
+</div>
+<el-footer>
+    <div class="foot">
+        Copyright © 2021 LLLLLuuusa
+        ・
+        黔ICP 2021007610
+    </div>
+</el-footer>
+</body>
+<!-- 引入组件库 -->
+<script>
+
+    new Vue({
+        el: '#app',
+        data:{
+            todoList:[{
+                type: '租用',
+                id: 'aed5203197d34871b76a8dc04e002ace',
+                time: '2021-09-30 16:00:00 至 2021-10-01 16:00:00'
+            }, {
+                type: '租用',
+                id: 'aed5203197d34871b76a8dc04e002ace',
+                time: '2021-09-30 16:00:00 至 2021-10-01 16:00:00'
+            }, {
+                type: '租用',
+                id: 'aed5203197d34871b76a8dc04e002ace',
+                time: '2021-09-30 16:00:00 至 2021-10-01 16:00:00'
+            }, {
+                type: '租用',
+                id: 'aed5203197d34871b76a8dc04e002ace',
+                time: '2021-09-30 16:00:00 至 2021-10-01 16:00:00'
+            }, {
+                type: '租用',
+                id: 'aed5203197d34871b76a8dc04e002ace',
+                time: '2021-09-30 16:00:00 至 2021-10-01 16:00:00'
+            }, {
+                type: '租用',
+                id: 'aed5203197d34871b76a8dc04e002ace',
+                time: '2021-09-30 16:00:00 至 2021-10-01 16:00:00'
+            }]
+        },
+        //钩子函数，VUE对象初始化完成后自动执行
+        created() {
+        },
+        methods:{
+        }
+    });
+</script>
+</html>
