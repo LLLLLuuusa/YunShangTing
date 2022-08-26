@@ -1,0 +1,112 @@
+<template>
+	<view class="content">
+		<view>
+			<map 
+			:longitude="myLonggitude" 
+			:latitude="myLatitude" 
+			:scale='scale' 
+			:markers='markers'
+			:controls="controls" 
+			:style="mapShow">
+				<cover-view >
+					<button class="saomaButton" :style="saomaButton" @click="saoma()">
+
+						<text class="saomaButtonText">立即出租</text>
+					</button>
+				</cover-view>
+				
+			</map>
+		</view>
+		
+		
+		
+	</view>
+</template>
+
+<script>
+	import Amap from '@/components/Lyn4ever-gaodeRoutePlanning/lyn4ever-gaode.js';
+	import base from '@/config/baseUrl';
+	
+	export default {
+		data() {
+			return {
+				
+				//响应式布局(获取设备大小)
+				mapShow:{
+					height:base.systemInfo.mapH+'px',
+					width:base.systemInfo.mapW+'px',
+				},
+				saomaButton:{
+					marginTop:base.systemInfo.mapH*0.865+'px',
+					marginLeft:base.systemInfo.mapW*0.25+'px',
+				},
+				//地图设置
+				myLonggitude:0,
+				myLatitude:0,
+				scale:18,
+				markers:[],
+				polyline: [],
+				searchValue: '123123',
+				controls:[{
+					id:111,
+					iconPath:'/static/centenMark.png',
+					position:{
+						left:158,
+						top:334,
+					},
+					clickable:true
+				
+				}],
+			}
+		},
+		onReady() {
+			uni.getLocation({
+					type: 'gcj02',	
+					success: (res) => {
+						this.myLonggitude =res.longitude;
+						this.myLatitude = res.latitude;				
+					},
+					address:(res) =>{
+						console.log('address',res)
+					},
+											
+				});
+											
+		},
+		onLoad(){
+			
+			
+			
+		},
+		methods: {
+			
+		},
+		
+	}
+</script>
+
+<style lang="scss">
+	
+	@import "@/static/iconfont/iconfont.css";
+
+	.iconfont {
+		font-size: 20px;
+	}
+	.search{
+		radio: 10;
+		width: 450rpx;
+		margin: 10px;
+	}
+	.saomaButton{
+		width: 375rpx;
+		background-color: #34C0CF;
+		
+	}
+	.saomaButtonText{
+		padding: 25rpx;
+		color: #FFF;
+		font-size: 40rpx;
+	}
+
+	
+</style>

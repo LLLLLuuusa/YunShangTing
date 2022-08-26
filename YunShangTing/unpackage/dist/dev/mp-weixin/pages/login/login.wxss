@@ -1,0 +1,57 @@
+
+.content {
+	width: 100vw;
+	height: 100vh;
+}
+.avatorWrapper {
+	margin-top: 16px;
+	height: 30vh;
+	width: 100vw;
+	display: flex;
+	justify-content: center;
+	align-items: flex-end;
+}
+.avator {
+	width: 300rpx;
+	height: 300rpx;
+	overflow: hidden;
+}
+.avator .img {
+	width: 100%
+}
+.form {
+	padding: 0 100rpx;
+	margin-top: 40px;
+}
+.input {
+	flex: 1;
+	font-size: 14px;
+	color: #666;
+	border: 1px #e5e5e5 solid;
+	border-radius: 5px;
+	padding: 10px;
+}
+.loginBtn {
+	width: 100%;
+	height: 80rpx;
+	background: #a3a3a3;
+	border-radius: 50rpx;
+	margin-top: 50px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+.loginBtn .btnValue {
+	color: white;
+}
+.forgotBtn {
+	text-align: center;
+	color: #8d8d8d;
+	font-size: 15px;
+	margin-top:20px;
+}
+.erroeLogin{
+	color: #DC143C;
+	font-size: 15px;
+}
+

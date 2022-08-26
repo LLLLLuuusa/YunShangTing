@@ -1,0 +1,42 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/register/register",
+    "pages/hire/hire",
+    "pages/user/user",
+    "pages/tabel/hireTabel",
+    "pages/tabel/rentalTable",
+    "pages/rental/rental"
+  ],
+  "subPackages": [],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "uni-app",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "backgroundColor": "#F8F8F8"
+  },
+  "tabBar": {
+    "list": [
+      {
+        "text": "租用",
+        "pagePath": "pages/hire/hire",
+        "iconPath": "static/hire.png",
+        "selectedIconPath": "static/hire-active.png"
+      },
+      {
+        "text": "出租",
+        "pagePath": "pages/rental/rental",
+        "iconPath": "static/rental.png",
+        "selectedIconPath": "static/rental-active.png"
+      },
+      {
+        "text": "用户",
+        "pagePath": "pages/user/user",
+        "iconPath": "static/user.png",
+        "selectedIconPath": "static/user-active.png"
+      }
+    ]
+  },
+  "permission": {},
+  "usingComponents": {}
+}
